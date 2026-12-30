@@ -1,0 +1,14 @@
+Do the protected versions lose less in a crash? Made-up hourly markets, turned into daily
+bars, with about two sudden crashes a year (15% to 45% within 1 to 18 hours). Crashes this
+frequent are deliberate stress, not a forecast.
+with crashes: worst day (typical / worst of all) | worst fall | Sharpe | most in coins | stops a year
+  main         6.1% /  22.5% |  19.1% | -0.46 |   66% | 0.0
+  safe         3.7% /   6.4% |  16.2% | -0.25 |   40% | 3.1
+  equal        6.2% /  23.0% |  20.7% | -0.46 |   74% | 0.0
+  safeequal    3.6% /   6.5% |  17.4% | -0.26 |   40% | 3.1
+
+without crashes: worst day (typical / worst of all) | worst fall | Sharpe | most in coins | stops a year
+  main         2.4% /   4.1% |  15.3% | +0.10 |   71% | 0.0
+  safe         2.3% /   3.6% |  14.9% | +0.11 |   40% | 1.2
+  equal        2.5% /   4.2% |  16.6% | +0.08 |   74% | 0.0
+  safeequal    2.3% /   3.5% |  15.7% | +0.09 |   41% | 1.2

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 API = "https://api.kraken.com/0/public/OHLC?interval=1440&pair="
 SYMBOL = {"BTC": "XBT", "ETH": "ETH"}
 DAY, EPOCH = 86400, dt.date(1970, 1, 1)
+NEWEST = "v0_2.yaml"                      # settings for a new round; a running round keeps its own
 iso = lambda d: (EPOCH + dt.timedelta(days=int(d))).isoformat()
 
 
@@ -161,7 +162,7 @@ def main(argv=None):
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--auto", action="store_true", help="scheduled run: never asks, never opens a page")
     ap.add_argument("--home", default=str(ROOT / "practice"), help=argparse.SUPPRESS)
-    ap.add_argument("--config", default=str(ROOT / "config" / "v0_1.yaml"), help=argparse.SUPPRESS)
+    ap.add_argument("--config", help=argparse.SUPPRESS)
     ap.add_argument("--api", default=API, help=argparse.SUPPRESS)
     ap.add_argument("--today", type=int, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -173,11 +174,14 @@ def main(argv=None):
 
 
 def go(a):
-    home, text = Path(a.home), Path(a.config).read_text(encoding="utf-8")
+    home = Path(a.home)
+    rounds = sorted(home.glob("round_*/round.json"), key=lambda p: int(p.parent.name.split("_")[1]))
+    name = NEWEST if a.new_round or not rounds else \
+        json.loads(rounds[-1].read_text()).get("config", "v0_1.yaml")
+    text = Path(a.config or ROOT / "config" / name).read_text(encoding="utf-8")
     cfg = yaml.safe_load(text)
     sha = hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest()[:12]
     today = a.today if a.today is not None else int(time.time()) // DAY
-    rounds = sorted(home.glob("round_*/round.json"), key=lambda p: int(p.parent.name.split("_")[1]))
     if a.auto and (a.new_round or not rounds):
         raise Stop("No practice round has been started yet. Run 3_practice_round.bat first.")
     if rounds and not a.new_round:
@@ -187,7 +191,8 @@ def go(a):
             raise Stop("The settings file has changed since this round began, which would make "
                        "the comparison unfair. Put it back, or start a new round.")
     else:
-        rnd = {"round": len(rounds) + 1, "start_day": today + 1, "settings": sha}
+        rnd = {"round": len(rounds) + 1, "start_day": today + 1, "settings": sha,
+               "config": name}
         folder = home / f"round_{rnd['round']}"
         cost = cfg["costs"]["taker_fee"] + cfg["costs"]["spread_and_slippage"]
         print(f"New practice round: {len(cfg['versions'])} versions, "

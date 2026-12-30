@@ -5,9 +5,11 @@ import pytest, yaml
 from cbandit import practice
 from cbandit.arms import NAMES, targets
 from cbandit.bandit import DiscountedTS, NoiseAwareTS
-from cbandit.engine import Account, run
+from cbandit.engine import run, stop_fill
 
-CFG = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "v0_1.yaml").read_text())
+CONFIGS = Path(__file__).resolve().parents[1] / "config"
+CFG = yaml.safe_load((CONFIGS / "v0_2.yaml").read_text())
+OLD = yaml.safe_load((CONFIGS / "v0_1.yaml").read_text())
 D0 = 20001
 
 
@@ -64,7 +66,10 @@ def test_every_account_balances():
         cash, units = 1000.0, np.zeros(2)
         for t in a.trades:
             cash -= t["amount"] + t["fee"]
-            units[t["coin"]] += t["amount"] / bars[t["coin"]]["open"][t["day"] - D0]
+            if t["why"] == "Stop order hit":
+                units[t["coin"]] = 0
+            else:
+                units[t["coin"]] += t["amount"] / bars[t["coin"]]["open"][t["day"] - D0]
             assert np.isclose(t["fee"], abs(t["amount"]) * .009)
         assert np.isclose(cash, a.cash) and np.allclose(units, a.units, atol=1e-9), key
         assert a.cash > -1e-9 and (a.units > -1e-12).all(), key
@@ -105,6 +110,46 @@ def test_missing_day_is_never_traded():
         b["ok"][310:313] = False
     res = run(bars, days, CFG, 300)
     assert not {t["day"] - D0 for a in res["accounts"].values() for t in a.trades} & {310, 311, 312}
+
+
+def test_stop_order_sells_at_the_stop_and_waits_a_day():
+    bars, days = market(420, drift=.004)
+    free = run(bars, days, CFG, 300)["book"]["safeequal"]["invested"]
+    t = next(i for i in range(5, 100) if min(free[i - 2:i + 3]) > .1)
+    for b in bars:                                  # a 30% crash and full recovery inside one day
+        b["low"][300 + t] = b["open"][300 + t] * .7
+    res = run(bars, days, CFG, 300)
+    hits = [x for x in res["accounts"]["safeequal"].trades if x["why"] == "Stop order hit"]
+    assert 300 + t in {x["day"] - D0 for x in hits}
+    assert res["book"]["safeequal"]["invested"][t] == 0 == res["book"]["safeequal"]["invested"][t + 1]
+    assert res["book"]["safeequal"]["invested"][t + 2] > 0
+    level = .9 * bars[0]["open"][300 + t]
+    assert np.isclose(stop_fill(level, .7 / .9 * level, CFG["costs"]["stop_slippage"]), level * (1 - .005 - .2 * (1 - .7 / .9)))
+    assert not [x for x in res["accounts"]["equal"].trades if x["why"] == "Stop order hit"]
+
+
+def test_cap_and_half_trust():
+    bars, days = market(700, drift=.004)
+    for b in bars:                                  # very calm prices ask for large positions
+        for k in ("open", "high", "low", "close"):
+            b[k] = b[k][0] * (b[k] / b[k][0]) ** .3
+    res = run(bars, days, CFG, 300)
+    # rebalanced once a day, so one day's price rise can carry it a little over the 35% cap
+    assert max(res["book"]["safe"]["invested"]) < .42 and max(res["book"]["main"]["invested"]) > .45
+    for s in res["splits"]:
+        assert np.allclose(s["safe"], .5 * np.array(s["main"]) + .125) and min(s["safe"]) >= .125
+
+
+def test_a_running_round_keeps_its_own_settings(tmp_path, kraken):
+    step(tmp_path, kraken, 740, "--config", str(CONFIGS / "v0_1.yaml"))
+    f = tmp_path / "round_1" / "round.json"
+    f.write_text(json.dumps({k: v for k, v in json.loads(f.read_text()).items() if k != "config"}))
+    code, d = step(tmp_path, kraken, 760)           # as rounds begun before version 0.2 look
+    assert code == 0 and len(d["rows"]) == len(OLD["versions"]) == 13
+    step(tmp_path, kraken, 760, "--new-round")
+    two = json.loads((tmp_path / "round_2" / "round.json").read_text())
+    assert two["config"] == "v0_2.yaml" and json.loads((tmp_path / "round_2" / "summary.json").read_text())["days_done"] == -1
+    assert (tmp_path / "round_1" / "summary.json").exists()
 
 
 def test_stop_limit_sells_everything_and_stays_out():

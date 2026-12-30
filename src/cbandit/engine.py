@@ -59,11 +59,17 @@ def build(cfg):
     return out
 
 
+def stop_fill(level, low, slip):
+    """Price obtained by a resting stop order. The further the day fell past the stop, the
+    worse the fill, because a fast fall leaves few buyers."""
+    return level * (1 - slip["base"] - slip["share_of_extra_fall"] * max(0.0, 1 - low / level))
+
+
 def run(bars, days, cfg, start, money=None, forming=None):
     """start: index of the first day on which versions may trade (at its open).
     forming: opening prices of the day in progress, to show orders filled today."""
     T, n, k = len(days), len(bars), len(NAMES)
-    P = {f: np.column_stack([b[f] for b in bars]) for f in ("open", "close", "ok")}
+    P = {f: np.column_stack([b[f] for b in bars]) for f in ("open", "low", "close", "ok")}
     sig, size = targets(bars, days, cfg)
     money = money or cfg["practice"]["start_money"]
     cost = cfg["costs"]["taker_fee"] + cfg["costs"]["spread_and_slippage"]
@@ -85,6 +91,12 @@ def run(bars, days, cfg, start, money=None, forming=None):
     book = {v["key"]: {"value": [], "note": [], "invested": [], "peak": money, "order": None,
                        "why": None, "halted": False} for v in cfg["versions"]}
     history, rewards_seen = [], []
+    trust = {v["key"]: v.get("trust", 1.0) for v in cfg["versions"]}
+    blocked = {key: np.full(n, -1) for key in acc}
+
+    def split_of(key):
+        """What the selector says, pulled towards an equal split if trust is below 1."""
+        return trust[key] * pickers[key].exact_weights() + (1 - trust[key]) / k
 
     seen = {**{i: np.zeros((k, n)) for i in range(k)}, **{key: np.zeros((k, n)) for key in acc}}
 
@@ -124,6 +136,13 @@ def run(bars, days, cfg, start, money=None, forming=None):
             if ok and b["order"] is not None:
                 a.fill(b["order"], op, cost, day, b["why"])
                 b["order"] = None
+            if v.get("stop") and ok and not last:       # stop orders resting at the exchange
+                level, low = op * (1 - v["stop"]), P["low"][t]
+                for j in np.flatnonzero((a.units > 0) & (low <= level)):
+                    order, px = np.full(n, np.nan), op.copy()
+                    order[j], px[j] = 0.0, stop_fill(level[j], low[j], cfg["costs"]["stop_slippage"])
+                    a.fill(order, px, cost, day, ["Stop order hit"] * n)
+                    blocked[v["key"]][j] = t
             x = a.value(cl)
             b["value"].append(x)
             b["peak"] = max(b["peak"], x)
@@ -145,9 +164,9 @@ def run(bars, days, cfg, start, money=None, forming=None):
             arm_path = [[p[-1]] for p in arm_path]
         for key, s in pickers.items():
             if weights[key] is None:
-                weights[key] = s.exact_weights()
+                weights[key] = split_of(key)
             elif decided:
-                new = rebalance(weights[key], s.exact_weights(), sel["trading_band"], sel["step"])
+                new = rebalance(weights[key], split_of(key), sel["trading_band"], sel["step"])
                 moved[key] = not np.allclose(new, weights[key])
                 weights[key] = new
         if t >= start - 1 and (decided or t == start - 1):
@@ -175,11 +194,20 @@ def run(bars, days, cfg, start, money=None, forming=None):
                 x = a.value(cl)
                 dd = 1 - x / b["peak"]
                 b["halted"] = b["halted"] or dd >= limits["halt"]
-                tgt, note = net_target(weights[key], sig[t] * size[t],
+                want = weights[key] @ (sig[t] * size[t])
+                fit = min(1.0, v["cap"] / want.sum()) if v.get("cap") and want.sum() > 0 else 1.0
+                least = smallest(t, key, weights[key])
+                if v.get("cap") and cur.sum() > 1.05 * v["cap"]:
+                    least = np.full(n, risk["min_signal_trade"])      # rising prices broke the cap
+                tgt, note = net_target(weights[key] * fit, sig[t] * size[t],
                                        1.0 if b["halted"] else dd, not ok, cur,
-                                       min_trade=smallest(t, key, weights[key]), **limits)
+                                       min_trade=least, **limits)
                 if ok:
-                    seen[key] = sig[t]
+                    seen[key] = sig[t].copy()
+                hit = blocked[key] == t                 # stay out of a stopped coin for a day
+                if hit.any():
+                    tgt = np.where(hit, cur, tgt)
+                    seen[key][:, hit] = 0
                 if len(b["value"]) > 1 and x / b["value"][-2] - 1 <= -risk["daily_loss_pause"]:
                     tgt, note = np.minimum(tgt, cur), "PAUSE: daily loss limit" if note == "ok" else note
             order = np.where(tgt == cur, np.nan, tgt)

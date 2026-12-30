@@ -1,0 +1,70 @@
+# Version 0.2 settings: version 0.1 plus two protected versions, so protection can be
+# compared side by side. These lock when a practice round starts: the program refuses to
+# continue a round if this file has changed. A later change means a new round.
+status: proposed
+market:
+  venue: kraken_spot
+  coins: [BTC, ETH]
+  quote: GBP              # practice rounds, using today's busy pound prices
+  backtest_quote: USD     # early pound history is thin: about 25 trades a day in the first year
+  bar: 1D                 # closes 00:00 UTC
+  start_rule: first day from which both coins have 99% of days, plus 200 days warm-up
+arms:
+  momentum:       {lookback_days: 28, check_every_days: 5}
+  trend:          {fast_ema: 20, slow_ema: 100}
+  breakout:       {entry_high_days: 55, exit_low_days: 20}
+  mean_reversion: {rsi_days: 2, buy_below: 10, sell_above: 60, max_hold_days: 5, trend_filter_days: 200}
+sizing: {arm_vol_target: 0.20, vol_lookback_days: 30, share_per_coin: 0.5, leverage: 1.0}
+selector:
+  method: discounted_thompson_all_arms
+  half_life_weeks: 26     # tested alternatives: 13, 52
+  prior_weeks: 26         # tested alternative: 13
+  draws: exact            # calculated exactly, so no random noise
+  decision: Monday 00:00 UTC
+  trading_band: 0         # the split updates every Monday; min_resize below limits trading
+  step: 1
+reward: {drawdown_charge: 0.25, clip: 3.0, vol_target: 0.20}
+costs:                    # per side
+  taker_fee: 0.0080       # Kraken Pro tier 1; confirm your own tier
+  spread_and_slippage: 0.0010
+  stress_total: 0.0180
+  stop_slippage: {base: 0.005, share_of_extra_fall: 0.20}   # assumed, not measured
+risk:
+  max_per_coin: 0.50
+  min_signal_trade: 0.005 # a strategy switching on or off is always acted on
+  min_resize: 0.05        # pure resizing must be at least this big
+  daily_loss_pause: 0.05
+  halve_at_drawdown: 0.15
+  halt_at_drawdown: 0.25
+  stale_after_hours: 2
+  losing_weeks_alert: 8
+split: {design: 0.60, validation: 0.20, holdout: 0.20}
+pass_marks:
+  sharpe_gain_over_equal_weight: 0.20
+  lower_90_bound_above: 0.0
+  beats_random_selectors: 0.95
+  deflated_sharpe: 0.95
+  overfitting_probability_max: 0.25
+  worst_regime_gap: -0.30
+practice:
+  start_money: 1000       # pounds, given to every version
+  weeks: 12               # earliest point at which any verdict is shown
+versions:                 # all run at once on the same prices and costs
+  - {key: main,     kind: bandit, half_life_weeks: 26, name: Main bandit}
+  - {key: fast,     kind: bandit, half_life_weeks: 13, name: Fast-memory bandit}
+  - {key: noise,    kind: bandit, half_life_weeks: 26, noise_aware: true, name: Noise-aware bandit}
+  - {key: safe,     kind: bandit, half_life_weeks: 26, stop: 0.10, cap: 0.35, trust: 0.5, name: Protected bandit}
+  - {key: share,    kind: fixed_share, name: Simple switcher}
+  - {key: momentum, kind: single, arm: momentum, name: Momentum only}
+  - {key: trend,    kind: single, arm: trend, name: Trend only}
+  - {key: breakout, kind: single, arm: breakout, name: Breakout only}
+  - {key: reversion, kind: single, arm: mean_reversion, name: Mean reversion only}
+  - {key: equal,    kind: equal, name: Equal split}
+  - {key: safeequal, kind: equal, stop: 0.10, cap: 0.35, name: Protected equal split}
+  - {key: equal3,   kind: equal, arms: [momentum, trend, breakout], name: Equal split without mean reversion}
+  - {key: riskhold, kind: hold_same_risk, name: Cautious hold}
+  - {key: hold,     kind: hold, name: Buy and hold}
+  - {key: cash,     kind: cash, name: Cash}
+# stop:  a sell order waits at the exchange this far below each midnight price
+# cap:   most of the account that may be in coins at once
+# trust: 0.5 means half follows the bandit and half stays in an equal split
