@@ -1,0 +1,40 @@
+Runs every version on made-up daily prices, to find design flaws before real ones.
+
+The markets are inventions, so only comparisons between versions mean anything:
+  no trend     prices drift up over time but contain nothing to exploit
+  trending     direction persists for about two months at a time
+
+no trend: 100 runs of 3 years
+  version                             Sharpe against equal split   fees % a year   average % in coins
+  Main bandit                         -0.00 (+/- 0.02)                 3.1                13
+  Fast-memory bandit                  +0.00 (+/- 0.01)                 3.2                13
+  Noise-aware bandit                  +0.05 (+/- 0.02)                 2.7                14
+  Simple switcher                     +0.00 (+/- 0.01)                 3.5                14
+  Momentum only                       -0.09 (+/- 0.03)                 4.5                16
+  Trend only                          +0.14 (+/- 0.03)                 2.6                19
+  Breakout only                       +0.04 (+/- 0.03)                 2.5                13
+  Mean reversion only                 -1.08 (+/- 0.07)                 5.8                 3
+  Equal split                         +0.00 (+/- 0.00)                 3.7                14
+  Equal split without mean reversion  +0.09 (+/- 0.02)                 3.1                17
+  Cautious hold                       +0.57 (+/- 0.04)                 1.8                39
+  Buy and hold                        +0.58 (+/- 0.04)                 0.3               100
+  Cash                                -0.04 (+/- 0.07)                 0.0                 0
+  typical lead of the 12-week leader, pounds: 29.33
+  12-week leader also leads after a year: 0.44
+  false 'Ahead' at 12 weeks: 0.09
+
+trending: 100 runs of 3 years
+  version                             Sharpe against equal split   fees % a year   average % in coins
+  Main bandit                         +0.03 (+/- 0.01)                 2.7                12
+  Fast-memory bandit                  +0.03 (+/- 0.01)                 2.7                12
+  Noise-aware bandit                  +0.09 (+/- 0.01)                 2.5                13
+  Simple switcher                     +0.02 (+/- 0.01)                 2.9                12
+  Momentum only                       +0.06 (+/- 0.03)                 4.3                15
+  Trend only                          -0.08 (+/- 0.05)                 2.2                15
+  Breakout only                       +0.22 (+/- 0.03)                 2.3                12
+  Mean reversion only                 -1.58 (+/- 0.09)                 4.1                 2
+  Equal split                         +0.00 (+/- 0.00)                 3.1                12
+  Equal split without mean reversion  +0.13 (+/- 0.01)                 2.8                15
+  Cautious hold                       -0.26 (+/- 0.06)                 1.6                39
+  Buy and hold                        -0.26 (+/- 0.06)                 0.3               100
+  Cash                                -0.31 (+/- 0.07)                 0.0                 0

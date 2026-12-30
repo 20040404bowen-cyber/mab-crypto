@@ -1,0 +1,57 @@
+Synthetic results. Sharpe ratios are averages over 200 ten-year histories; costs are per side.
+
+equal: policy, Sharpe at 0.60%, gain over equal weight, turnover a year
+  equal_weight         0.39  +0.00    0.0
+  fixed_share_band     0.39  -0.00    0.3
+  dts_full             0.30  -0.09    7.8
+  dts_full_band        0.36  -0.02    1.7
+  ctx_ts_full_band     0.31  -0.08    7.1
+  dts_bandit          -0.19  -0.58   67.9
+  sw_ucb               0.06  -0.33   35.2
+  linucb              -0.17  -0.56   64.6
+  oracle               0.32  -0.07    0.0
+  detected with  3 years of data: 4%
+  detected with  5 years of data: 3%
+  detected with 10 years of data: 2%
+
+fixed_best: policy, Sharpe at 0.60%, gain over equal weight, turnover a year
+  equal_weight         0.39  +0.00    0.0
+  fixed_share_band     0.50  +0.11    0.3
+  dts_full             0.46  +0.07    7.7
+  dts_full_band        0.52  +0.13    1.6
+  ctx_ts_full_band     0.42  +0.03    7.0
+  dts_bandit          -0.14  -0.53   67.5
+  sw_ucb               0.11  -0.27   34.7
+  linucb              -0.07  -0.46   63.9
+  oracle               0.92  +0.53    0.0
+  detected with  3 years of data: 22%
+  detected with  5 years of data: 36%
+  detected with 10 years of data: 44%
+
+slow: policy, Sharpe at 0.60%, gain over equal weight, turnover a year
+  equal_weight         0.41  +0.00    0.0
+  fixed_share_band     0.61  +0.20    0.4
+  dts_full             0.67  +0.27    7.4
+  dts_full_band        0.71  +0.31    1.5
+  ctx_ts_full_band     0.60  +0.20    7.3
+  dts_bandit          -0.02  -0.42   66.6
+  sw_ucb               0.20  -0.21   35.2
+  linucb               0.15  -0.25   50.6
+  oracle               1.51  +1.10    1.0
+  detected with  3 years of data: 46%
+  detected with  5 years of data: 66%
+  detected with 10 years of data: 88%
+
+fast: policy, Sharpe at 0.60%, gain over equal weight, turnover a year
+  equal_weight         0.41  +0.00    0.0
+  fixed_share_band     0.44  +0.03    0.4
+  dts_full             0.44  +0.04    7.7
+  dts_full_band        0.48  +0.07    1.7
+  ctx_ts_full_band     0.45  +0.05    7.2
+  dts_bandit          -0.11  -0.51   67.3
+  sw_ucb               0.13  -0.27   35.1
+  linucb               0.05  -0.36   54.3
+  oracle               1.48  +1.08    5.9
+  detected with  3 years of data: 12%
+  detected with  5 years of data: 14%
+  detected with 10 years of data: 21%

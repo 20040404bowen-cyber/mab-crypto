@@ -1,0 +1,51 @@
+name: Daily update
+
+on:
+  schedule:
+    - cron: "17 0 * * *"     # 00:17 UTC, just after the daily price closes
+  workflow_dispatch:          # adds a "Run workflow" button
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy pyyaml
+      - name: Fetch prices and update every version
+        run: python run_practice.py --auto
+      - name: Save the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add practice
+          git diff --cached --quiet || git commit -m "Update $(date -u +%F)"
+          git push
+      - name: Prepare the tracker page
+        run: mkdir site && cp practice/tracker.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - id: page
+        uses: actions/deploy-pages@v5

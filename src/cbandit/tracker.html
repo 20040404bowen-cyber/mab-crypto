@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAB practice tracker</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--card:#fff;--ink:#191919;--soft:#666;--line:#e3e3df;--grid:#ececea;
+--main:#257de0;--equal:#f47230;--hold:#00a07f;--other:#b4b4ae;--s1:#00b894;--s2:#f2a600;--s3:#ee7fac;--s4:#008a17;--cash:#d9d9d4;
+--good:#006c10;--bad:#b3261e;--wash:#eef4fc}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#303030;--grid:#282828;
+--main:#338ced;--equal:#e76624;--hold:#00a888;--other:#5c5c5c;--s1:#00a888;--s2:#d28e05;--s3:#e24d8b;--s4:#0aac23;--cash:#444;--good:#4cc95e;--bad:#ff8a80;--wash:#1b2735}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:15px;font-weight:600;margin:0}
+h2{font-size:17px;margin:0 0 4px}
+p{margin:0}
+.soft{color:var(--soft)}
+.small{font-size:13px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px}
+.banner{background:var(--ink);color:var(--page);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-weight:600}
+.warn{border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:10px 14px;margin-bottom:18px}
+#answer{font-size:clamp(22px,3.4vw,31px);line-height:1.25;font-weight:600;letter-spacing:-.01em;max-width:26em;text-wrap:balance}
+#answer + p{margin-top:8px;max-width:62em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:24px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 12px;min-height:36px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.wrap{overflow-x:auto;margin:10px -4px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;font-weight:500;color:var(--soft)}
+th button{border:0;background:none;padding:0;min-height:0;color:inherit;font-size:13px}
+th[aria-sort] button{color:var(--ink);font-weight:600}
+th:first-child,td:first-child,.l{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tr.key td{background:var(--wash)}
+tr.pick{cursor:pointer}
+tr.off .nm{color:var(--soft)}
+.sw{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:9px;vertical-align:middle}
+.sq{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.up{color:var(--good)}.down{color:var(--bad)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--soft);font-size:12px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px}
+.two section{min-width:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.14);padding:9px 12px;font-size:13px;display:none;z-index:9;max-width:300px}
+#tip div{display:flex;gap:8px;align-items:center;white-space:nowrap}
+#tip b{min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+#league th:first-child,#league td:first-child{position:sticky;left:0;background:var(--card);z-index:1}#league tr.key td:first-child{background:var(--wash)}
+@media(max-width:640px){main{padding:20px 12px 40px}section{padding:14px}#league td:first-child{white-space:normal;min-width:138px;max-width:150px}}
+ul{margin:8px 0 0;padding-left:20px}li{margin:5px 0;max-width:95ch}
+</style>
+</head>
+<body>
+<main>
+<header><h1>MAB practice tracker</h1><p class="soft small" id="when"></p></header>
+<div id="alerts"></div>
+<p id="answer"></p><p class="soft" id="detail"></p><p class="small" id="next" style="margin-top:8px"></p>
+<div class="bar" id="filters" role="group" aria-label="Which versions to show"></div>
+<section id="chartbox"><h2>What each £<span id="m0"></span> is worth</h2>
+<p class="soft small" id="charthint"></p><div id="chart" style="margin-top:12px"></div></section>
+<section><h2>All versions side by side</h2><p class="soft small" id="tablehint"></p>
+<div class="wrap"><table id="league"></table></div></section>
+<div class="two" id="lower">
+<section><div class="head"><div><h2>How the bandit shares its money</h2><p class="soft small">Decided every Monday</p></div><select id="who" aria-label="Which bandit"></select></div><div id="split" style="margin-top:12px"></div><div class="legend" id="splitkey"></div></section>
+<section><h2>What the strategies say now</h2><p class="soft small">"Hold" means the strategy wants that coin</p><div class="wrap"><table id="signals"></table></div></section>
+</div>
+<section id="tradebox"><div class="head"><h2>Pretend trades</h2><select id="tradewho" aria-label="Whose trades"></select></div>
+<div class="wrap"><table id="trades"></table></div><p class="soft small" id="tradenote" style="margin-top:8px"></p></section>
+<section><h2>Reading this fairly</h2><ul class="small" id="notes"></ul></section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n==='class'?e.className=v:n==='on'?Object.entries(v).forEach(([x,f])=>e.addEventListener(x,f)):e.setAttribute(n,v);k.flat().forEach(c=>e.append(c));return e};
+const sv=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const[n,v]of Object.entries(a))e.setAttribute(n,v);if(txt!==undefined)e.textContent=txt;return e};
+const gbp=(v,s)=>(s&&v>0.004?'+':v<-0.004?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(v,s,d=1)=>(s&&v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%';
+const day=(s,y)=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:y?'numeric':undefined,timeZone:'UTC'});
+const live=D.days_done>=0,by=Object.fromEntries(D.rows.map(r=>[r.key,r]));
+const group=k=>['bandit','fixed_share'].includes(k)?'Bandits':k==='single'?'Single strategies':'Yardsticks';
+const colour={main:'var(--main)',equal:'var(--equal)',hold:'var(--hold)'},col=k=>colour[k]||'var(--other)';
+const STR=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+let filter='All',hidden=new Set(['hold']),sort=['value',-1],hot=null;
+const inFilter=r=>filter==='All'||group(r.kind)===filter||(r.key==='equal');
+
+$('#m0').textContent=D.money.toLocaleString('en-GB');
+$('#when').textContent=`Round ${D.round} · pretend money · `+(live?`prices to 00:00 UTC, ${day(D.as_of,1)}`:'not started');
+if(D.example)$('#alerts').append(el('div',{class:'banner'},'Example only. These prices are made up, so the results mean nothing.'));
+const c=D.checks||{};
+if(c.changed)$('#alerts').append(el('div',{class:'warn'},`${c.changed} earlier day(s) no longer match what was recorded. Don't rely on this page until that is explained.`));
+if(live&&c.up_to_date===false)$('#alerts').append(el('div',{class:'warn'},'The latest prices are missing, so this page is behind.'));
+if(D.losing_weeks>=D.losing_alert)$('#alerts').append(el('div',{class:'warn'},`The main bandit has lost money ${D.losing_weeks} weeks in a row. Time for a review.`));
+
+const weeks=Math.floor(Math.max(D.days_done,0)/7),d=by.main.vs_equal,near=Math.abs(d)<0.005*D.money;
+if(!live){$('#answer').textContent=`Round ${D.round} starts at 00:00 UTC on ${day(D.started,1)}.`;$('#detail').textContent='Run the practice file again any time after that to see the first pretend trades.'}
+else{const v=by.main.verdict,word=near?'level with':d>0?'ahead of':'behind';
+$('#answer').textContent=`The main bandit is ${near?'about level with':gbp(Math.abs(d))+' '+word} a plain equal split.`;
+$('#detail').textContent=`It is worth ${gbp(by.main.value)} against ${gbp(by.equal.value)}, after ${gbp(by.main.fees)} in fees. `+
+({early:`Too early to judge: ${weeks} of ${D.weeks} weeks done, and any gap this soon is mostly luck.`,unclear:'The gap is still small enough to be luck.',ahead:'The gap is bigger than luck usually explains.',behind:'The shortfall is bigger than luck usually explains.'})[v]}
+
+{const at=w=>new Date(Date.parse(D.started+'T00:00:00Z')+w*6048e5).toISOString().slice(0,10),P=[[4,'is it running properly?'],[12,'first verdicts, still rough'],[26,'full review']],n=P.find(([w])=>Math.max(D.days_done,0)<w*7);
+$('#next').textContent=n?`Next checkpoint: week ${n[0]}, ${day(at(n[0]),1)} (${n[1]})`:'All checkpoints have passed. Time for the full review.'}
+
+['All','Bandits','Single strategies','Yardsticks'].forEach(n=>$('#filters').append(el('button',{'aria-pressed':n===filter,on:{click(e){filter=n;document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));draw()}}},n)));
+
+const tip=$('#tip');
+function showTip(x,y){tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(x+16,innerWidth-w-8)+'px';tip.style.top=Math.max(8,Math.min(y-h/2,innerHeight-h-8))+'px'}
+function hideTip(){tip.style.display='none'}
+
+function chart(){
+ const box=$('#chart');box.replaceChildren();if(!live||D.dates.length<2){$('#chartbox').hidden=true;return}
+ const rows=D.rows.filter(r=>inFilter(r)&&!hidden.has(r.key)),W=Math.max(300,box.clientWidth),thin=W<640,H=thin?260:330,L=52,R=thin?8:128,T=10,B=28,n=D.dates.length;
+ const all=rows.flatMap(r=>D.series[r.key]).concat(D.money);let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.07||5;lo-=pad;hi+=pad;
+ const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+ const s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Value of each version over time. The same figures are in the table below.'});
+ const raw=(hi-lo)/5,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*mag).find(x=>x>=raw);
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){s.append(sv('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'}));s.append(sv('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},'£'+Math.round(v).toLocaleString('en-GB')))}
+ s.append(sv('line',{x1:L,x2:W-R,y1:Y(D.money),y2:Y(D.money),stroke:'var(--soft)','stroke-dasharray':'3 4'}));
+ const k=Math.min(thin?3:6,n-1);for(let i=0;i<=k;i++){const j=Math.round(i*(n-1)/k);s.append(sv('text',{x:X(j),y:H-6,'text-anchor':i?(i===k&&thin?'end':'middle'):'start'},day(D.dates[j])))}
+ const order=[...rows].sort((a,b)=>(a.key===hot)-(b.key===hot)||(a.key in colour)-(b.key in colour));
+ order.forEach(r=>{const on=r.key===hot;s.append(sv('path',{d:D.series[r.key].map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:on&&!(r.key in colour)?'var(--ink)':col(r.key),'stroke-width':on||r.key in colour?2.25:1.25,'stroke-linejoin':'round'}))});
+ const labs=(thin?[]:rows).filter(r=>r.key in colour||r.key===hot).map(r=>({r,y:Y(r.value)})).sort((a,b)=>a.y-b.y);
+ for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+ labs.forEach(({r,y})=>{s.append(sv('line',{x1:W-R+3,y1:Y(r.value),x2:W-R+11,y2:y,stroke:col(r.key)}));const t=sv('text',{x:W-R+15,y:y+4},r.name);t.style.fill='var(--ink)';t.style.fontWeight=600;s.append(t)});
+ const hair=sv('line',{y1:T,y2:H-B,stroke:'var(--soft)',visibility:'hidden'});s.append(hair);
+ const hit=sv('rect',{x:L,y:0,width:W-L-R,height:H,fill:'transparent'});s.append(hit);
+ hit.addEventListener('pointermove',e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)*W/b.width-L)/(W-L-R)*(n-1))));
+  hair.setAttribute('x1',X(i));hair.setAttribute('x2',X(i));hair.setAttribute('visibility','visible');
+  tip.replaceChildren(el('div',{class:'soft'},day(D.dates[i],1)),...[...rows].sort((a,b)=>D.series[b.key][i]-D.series[a.key][i]).map(r=>{const w=el('span',{class:'sw'});w.style.background=col(r.key);w.style.margin=0;return el('div',{},el('b',{},gbp(D.series[r.key][i])),w,el('span',{class:'soft'},r.name))}));showTip(e.clientX,e.clientY)});
+ hit.addEventListener('pointerleave',()=>{hair.setAttribute('visibility','hidden');hideTip()});
+ box.append(s);
+ if(thin)box.append(el('div',{class:'legend'},rows.filter(r=>r.key in colour).map(r=>{const w=el('span',{class:'sw'});w.style.background=col(r.key);return el('span',{},w,r.name)})));
+ const off=D.rows.filter(r=>inFilter(r)&&hidden.has(r.key)).map(r=>r.name);
+ $('#charthint').textContent='Grey lines are the other versions. Click a row in the table to show or hide it.'+(off.length?` Hidden now: ${off.join(', ')}${off.includes('Buy and hold')&&off.length===1?', because it swings far more than the rest':''}.`:'');
+}
+const V={early:['·','Too early'],unclear:['?','Could be luck'],ahead:['▲','Ahead'],behind:['▼','Behind']};
+const cols=[['name','Version'],['value','Worth now'],['gain','Gain or loss'],['vs_equal','Against equal split'],['fall','Worst fall'],['invested','In coins now'],['trades','Trades'],['fees','Fees paid'],['verdict','Verdict']];
+function league(){
+ const t=$('#league'),rows=D.rows.filter(inFilter).sort((a,b)=>{const[x,y]=[a[sort[0]],b[sort[0]]];return(typeof x==='string'?x.localeCompare(y):x-y)*sort[1]});
+ t.replaceChildren(el('thead',{},el('tr',{},cols.map(([k,n])=>{const h=el('th',{scope:'col'},el('button',{on:{click(){sort=[k,sort[0]===k?-sort[1]:k==='name'?1:-1];league()}}},n));if(sort[0]===k)h.setAttribute('aria-sort',sort[1]>0?'ascending':'descending');return h}))),
+ el('tbody',{},rows.map(r=>{const w=el('span',{class:'sw'});w.style.background=hidden.has(r.key)?'transparent':col(r.key);
+  const flip=()=>{hidden.has(r.key)?hidden.delete(r.key):hidden.add(r.key);draw()};
+  const cl=v=>Math.abs(v)<5e-5?'':v>0?'up':'down',vd=V[r.verdict];
+  const st={halt:'stopped',half:'halved',pause:'paused',hold:'waiting'}[r.status];
+  return el('tr',{class:`pick ${r.key==='main'||r.key==='equal'?'key':''} ${hidden.has(r.key)?'off':''}`,tabindex:0,on:{click:flip,keydown(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}},pointerenter(){hot=r.key;chart()},pointerleave(){hot=null;chart()}}},
+   el('td',{class:'nm'},w,r.name,st?el('span',{class:'down small'},` (${st})`):''),el('td',{},gbp(r.value)),el('td',{class:cl(r.gain)},pct(r.gain,1)),
+   el('td',{class:cl(r.vs_equal)},r.key==='equal'?'—':gbp(r.vs_equal,1)),el('td',{},pct(r.fall)),el('td',{},pct(r.invested,0,0)),el('td',{},String(r.trades)),el('td',{},gbp(r.fees)),
+   el('td',{class:r.verdict==='ahead'?'up':r.verdict==='behind'?'down':'soft'},vd?`${vd[0]} ${vd[1]}`:'Yardstick'))})));
+}
+function split(){
+ const key=$('#who').value,box=$('#split'),S=D.splits;box.replaceChildren();if(!S.length){box.append(el('p',{class:'soft small'},'Appears once the round starts.'));return}
+ const show=S.slice(-26),W=Math.max(280,box.clientWidth),H=220,L=40,B=26,T=6,bw=Math.min(42,(W-L)/show.length),s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Weekly split of the bandit between strategies and cash'});
+ const Y=v=>T+(H-T-B)*(1-v);[0,.5,1].forEach(v=>{s.append(sv('line',{x1:L,x2:W,y1:Y(v),y2:Y(v),stroke:'var(--grid)'}));s.append(sv('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},v*100+'%'))});
+ show.forEach((w,i)=>{let a=0;const x=L+i*bw+2,vals=[...w[key],Math.max(0,1-w[key].reduce((p,q)=>p+q,0))];
+  const g=sv('g',{tabindex:0});vals.forEach((v,j)=>{const h=(H-T-B)*v;if(h>.6)g.append(sv('rect',{x,y:Y(a+v),width:bw-4,height:Math.max(0,h-1.5),fill:j<4?STR[j]:'var(--cash)',rx:1.5}));a+=v});
+  g.append(sv('rect',{x:x-2,y:T,width:bw,height:H-T-B,fill:'transparent'}));
+  const on=e=>{tip.replaceChildren(el('div',{class:'soft'},'From '+day(w.date,1)),...vals.map((v,j)=>{const q=el('span',{class:'sq'});q.style.background=j<4?STR[j]:'var(--cash)';q.style.margin=0;return el('div',{},el('b',{},pct(v,0,0)),q,el('span',{class:'soft'},j<4?D.strategies[j]:'Cash'))}));const b=g.getBoundingClientRect();showTip(e.clientX||b.right,e.clientY||b.top+60)};
+  g.addEventListener('pointermove',on);g.addEventListener('focus',on);g.addEventListener('pointerleave',hideTip);g.addEventListener('blur',hideTip);s.append(g);
+  if(i===0||i===show.length-1||(show.length>8&&i===Math.floor(show.length/2)))s.append(sv('text',{x:x+bw/2-2,y:H-6,'text-anchor':i?'middle':'start'},day(w.date)))});
+ box.append(s);
+ const last=S[S.length-1][key],vals=[...last,Math.max(0,1-last.reduce((p,q)=>p+q,0))];
+ $('#splitkey').replaceChildren(...vals.map((v,j)=>{const q=el('span',{class:'sq'});q.style.background=j<4?STR[j]:'var(--cash)';return el('span',{},q,`${j<4?D.strategies[j]:'Cash'} ${pct(v,0,0)}`)}));
+}
+D.rows.filter(r=>group(r.kind)==='Bandits').forEach(r=>$('#who').append(el('option',{value:r.key},r.name)));$('#who').onchange=split;
+$('#signals').replaceChildren(el('thead',{},el('tr',{},el('th',{},'Strategy'),D.coins.map(x=>el('th',{},x)))),el('tbody',{},D.strategies.map((n,i)=>el('tr',{},el('td',{},n),D.coins.map((_,j)=>el('td',{class:live&&D.signals[i][j]?'':'soft'},live?(D.signals[i][j]?'● Hold':'○ Stay out'):'—'))))));
+$('#tradewho').append(el('option',{value:''},'Every version'));D.rows.filter(r=>r.kind!=='cash').forEach(r=>$('#tradewho').append(el('option',{value:r.key},r.name)));$('#tradewho').value='main';
+function trades(){const k=$('#tradewho').value,a=D.trades.filter(t=>!k||t.key===k),s=a.slice(0,40);
+ $('#trades').replaceChildren(el('thead',{},el('tr',{},el('th',{},'Date'),el('th',{class:'l'},'Version'),el('th',{class:'l'},'Coin'),el('th',{class:'l'},'Action'),el('th',{},'Amount'),el('th',{},'Fee'),el('th',{class:'l'},'Why'))),
+ el('tbody',{},s.map(t=>el('tr',{},el('td',{},day(t.date,1)),el('td',{class:'l'},t.version),el('td',{class:'l'},t.coin),el('td',{class:'l'},t.amount>0?'Bought':'Sold'),el('td',{},gbp(Math.abs(t.amount))),el('td',{},gbp(t.fee)),el('td',{class:'l'},t.why)))));
+ $('#tradenote').textContent=!a.length?'No trades yet.':a.length>s.length?`Showing the latest ${s.length} of ${a.length}. The full list is in trades.csv.`:''}
+$('#tradewho').onchange=trades;
+$('#tablehint').textContent=`Everyone gets the same prices, start date and costs${D.cost?` (${pct(D.cost,0,2)} each time they buy or sell)`:''}.`;
+["Compare each version with the equal split, not with zero. If prices rise, almost everything makes money.",
+ `The verdict stays at "Too early" for ${D.weeks} weeks. After that, "Ahead" appears only when a lead is bigger than luck usually explains, allowing for how many versions are competing.`,
+ "With this many versions, one will always look good by chance. In simulated markets where nobody had a real advantage, the leader after 12 weeks was typically about £30 ahead of the equal split.",
+ "This round shows whether the system works day to day. Whether a strategy makes money is a question for the ten-year backtest.",
+ live?`Checks: ${c.missing_days} day(s) without prices, ${c.revised} price(s) later revised by Kraken, ${c.changed} earlier result(s) changed. Settings locked as ${c.settings}.`:"Settings are locked for the whole round."
+].forEach(n=>$('#notes').append(el('li',{},n)));
+function draw(){chart();league()}
+draw();split();trades();let rt,rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{chart();split()},120)});if(!live)$('#tradebox').hidden=true;
+</script>
+</body>
+</html>
