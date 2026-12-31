@@ -3,39 +3,70 @@
  "started": "2026-12-31",
  "money": 1000,
  "weeks": 12,
- "days_done": -1,
- "as_of": null,
- "dates": [],
- "series": {},
- "strategies": [
-  "Momentum",
-  "Trend",
-  "Breakout",
-  "Mean reversion"
+ "days_done": 0,
+ "as_of": "2026-12-31",
+ "dates": [
+  "2026-12-31"
  ],
- "splits": [],
- "signals": [],
- "coins": [
-  "BTC",
-  "ETH"
- ],
- "trades": [],
- "cost": 0,
- "losing_weeks": 0,
- "losing_alert": 8,
- "checks": {},
+ "series": {
+  "main": [
+   1000.0
+  ],
+  "fast": [
+   1000.0
+  ],
+  "noise": [
+   1000.0
+  ],
+  "safe": [
+   1000.0
+  ],
+  "share": [
+   1000.0
+  ],
+  "momentum": [
+   1000.0
+  ],
+  "trend": [
+   1000.0
+  ],
+  "breakout": [
+   1000.0
+  ],
+  "reversion": [
+   1000.0
+  ],
+  "equal": [
+   1000.0
+  ],
+  "safeequal": [
+   1000.0
+  ],
+  "equal3": [
+   1000.0
+  ],
+  "riskhold": [
+   997.8277068012276
+  ],
+  "hold": [
+   991.0802775024777
+  ],
+  "cash": [
+   1000.0
+  ]
+ },
  "rows": [
   {
    "key": "main",
    "name": "Main bandit",
    "kind": "bandit",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -43,13 +74,13 @@
    "key": "fast",
    "name": "Fast-memory bandit",
    "kind": "bandit",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -57,13 +88,13 @@
    "key": "noise",
    "name": "Noise-aware bandit",
    "kind": "bandit",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -71,13 +102,13 @@
    "key": "safe",
    "name": "Protected bandit",
    "kind": "bandit",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -85,13 +116,13 @@
    "key": "share",
    "name": "Simple switcher",
    "kind": "fixed_share",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -99,13 +130,13 @@
    "key": "momentum",
    "name": "Momentum only",
    "kind": "single",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -113,13 +144,13 @@
    "key": "trend",
    "name": "Trend only",
    "kind": "single",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -127,13 +158,13 @@
    "key": "breakout",
    "name": "Breakout only",
    "kind": "single",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -141,13 +172,13 @@
    "key": "reversion",
    "name": "Mean reversion only",
    "kind": "single",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -155,13 +186,13 @@
    "key": "equal",
    "name": "Equal split",
    "kind": "equal",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": ""
   },
@@ -169,13 +200,13 @@
    "key": "safeequal",
    "name": "Protected equal split",
    "kind": "equal",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -183,13 +214,13 @@
    "key": "equal3",
    "name": "Equal split without mean reversion",
    "kind": "equal",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": "early"
   },
@@ -197,13 +228,13 @@
    "key": "riskhold",
    "name": "Cautious hold",
    "kind": "hold_same_risk",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
-   "trades": 0,
-   "fees": 0,
+   "value": 997.8277068012276,
+   "gain": -0.0021722931987724348,
+   "vs_equal": -2.1722931987724223,
+   "fall": 0.0,
+   "invested": 0.2418913699525011,
+   "trades": 2,
+   "fees": 2.172293198772404,
    "status": "",
    "verdict": ""
   },
@@ -211,13 +242,13 @@
    "key": "hold",
    "name": "Buy and hold",
    "kind": "hold",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
-   "trades": 0,
-   "fees": 0,
+   "value": 991.0802775024777,
+   "gain": -0.008919722497522375,
+   "vs_equal": -8.919722497522343,
+   "fall": 0.0,
+   "invested": 1.0000000000000002,
+   "trades": 2,
+   "fees": 8.9197224975223,
    "status": "",
    "verdict": ""
   },
@@ -225,15 +256,126 @@
    "key": "cash",
    "name": "Cash",
    "kind": "cash",
-   "value": 1000,
-   "gain": 0,
-   "vs_equal": 0,
-   "fall": 0,
-   "invested": 0,
+   "value": 1000.0,
+   "gain": 0.0,
+   "vs_equal": 0.0,
+   "fall": 0.0,
+   "invested": 0.0,
    "trades": 0,
-   "fees": 0,
+   "fees": 0.0,
    "status": "",
    "verdict": ""
   }
- ]
+ ],
+ "strategies": [
+  "Momentum",
+  "Trend",
+  "Breakout",
+  "Mean reversion"
+ ],
+ "splits": [
+  {
+   "date": "2026-12-31",
+   "main": [
+    0.23636169346887312,
+    0.1564615462888114,
+    0.16400664543430862,
+    0.28090901791510825
+   ],
+   "fast": [
+    0.2581506863806769,
+    0.17411807578706928,
+    0.17966313872203932,
+    0.2657000975692802
+   ],
+   "noise": [
+    0.31554174538452945,
+    0.11175772213119785,
+    0.11576400491736812,
+    0.1036227763301305
+   ],
+   "safe": [
+    0.24318084673443657,
+    0.20323077314440569,
+    0.20700332271715433,
+    0.2654545089575541
+   ],
+   "share": [
+    0.2640826057776112,
+    0.2131884160995951,
+    0.2197344275936078,
+    0.30299455052918595
+   ]
+  }
+ ],
+ "signals": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0
+  ]
+ ],
+ "coins": [
+  "BTC",
+  "ETH"
+ ],
+ "trades": [
+  {
+   "date": "2026-12-31",
+   "version": "Cautious hold",
+   "key": "riskhold",
+   "coin": "BTC",
+   "amount": 112.18482531292658,
+   "fee": 1.0096634278163392,
+   "why": "Opening position"
+  },
+  {
+   "date": "2026-12-31",
+   "version": "Cautious hold",
+   "key": "riskhold",
+   "coin": "ETH",
+   "amount": 129.18108566178498,
+   "fee": 1.162629770956065,
+   "why": "Opening position"
+  },
+  {
+   "date": "2026-12-31",
+   "version": "Buy and hold",
+   "key": "hold",
+   "coin": "BTC",
+   "amount": 500.0,
+   "fee": 4.500000000000001,
+   "why": "Opening position"
+  },
+  {
+   "date": "2026-12-31",
+   "version": "Buy and hold",
+   "key": "hold",
+   "coin": "ETH",
+   "amount": 491.08027750247777,
+   "fee": 4.419722497522301,
+   "why": "Opening position"
+  }
+ ],
+ "cost": 0.009000000000000001,
+ "losing_weeks": 0,
+ "losing_alert": 8,
+ "checks": {
+  "settings": "95a42990ab59",
+  "missing_days": 0,
+  "revised": 0,
+  "changed": 0,
+  "up_to_date": true
+ }
 }
